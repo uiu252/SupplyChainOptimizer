@@ -1,43 +1,62 @@
 # Supply Chain Route Optimizer
 
-A simple route optimization tool that finds land routes between cities and simulates hazard detection.
+A maritime shipping route analysis dashboard that combines ML-based efficiency scoring, real-time weather forecasts, and logistics news sentiment to help evaluate shipping decisions.
 
-## Features
+## What It Does
 
-- Find land routes between two cities using OpenStreetMap data
-- Simulate hazards (weather/conflicts) along the route
-- Interactive map visualization
-- Simple Streamlit UI
+Enter an origin and destination port city and the app will:
+
+- Plot the maritime shipping lane on an interactive map with hazard markers
+- Score route efficiency using a Random Forest model trained on 1,000 synthetic shipping records across variables including wind speed, port congestion, fuel price, cargo volume, and seasonality
+- Pull live 7-day weather forecasts for both ports via OpenWeatherMap
+- Fetch and analyze recent logistics/shipping news via NewsAPI, flagging positive or negative sentiment that may affect the route
+
+## Tech Stack
+
+- **Frontend**: Streamlit, Folium
+- **ML**: scikit-learn (RandomForestRegressor), pandas, NumPy
+- **APIs**: OpenWeatherMap (geocoding + weather), NewsAPI (logistics news)
+- **Other**: python-dotenv, geopy, osmnx
 
 ## Setup
 
-1. Clone this repository
-2. Install dependencies:
 ```bash
+git clone https://github.com/uiu252/SupplyChainOptimizer.git
+cd SupplyChainOptimizer
 pip install -r requirements.txt
 ```
 
-3. Create a `.env` file with your API keys (optional):
+Create a `.env` file in the root directory:
+
 ```
-OPENWEATHERMAP_API_KEY=your_key_here
+OPENWEATHER_API_KEY=your_key_here
 NEWS_API_KEY=your_key_here
 ```
 
-4. Run the application:
+Then run:
+
 ```bash
 streamlit run app.py
 ```
 
-## Usage
+## Supported Routes
 
-1. Enter origin and destination cities
-2. Select optimization criteria (Time or Cost)
-3. Click "Find Route" to see the optimized path and hazards
+Hardcoded sea lane waypoints are included for the following major shipping corridors:
 
-## Note
+- Hong Kong → New York City (Trans-Pacific via Panama Canal)
+- Shanghai → Los Angeles (North Pacific)
+- Singapore → Rotterdam (Suez Canal)
+- New York City → Rotterdam (North Atlantic)
+- Cape Town → Rotterdam (Cape Route)
 
-This is a minimum viable product. For production use, consider:
-- Adding error handling for API failures
-- Implementing caching
-- Adding more sophisticated hazard detection
-- Including real-time weather data 
+Any other city pair falls back to a direct great-circle line.
+
+## Project Structure
+
+```
+├── app.py               # Streamlit UI, map rendering, weather + news display
+├── route_optimizer.py   # Random Forest model, feature engineering, efficiency prediction
+├── news_analyzer.py     # NewsAPI integration, sentiment analysis, rate limiting
+├── requirements.txt
+└── .env                 # API keys (not committed)
+```
